@@ -2,7 +2,7 @@
 // Bump CACHE_NAME whenever any cached file changes.
 
 const CACHE_PREFIX = 'sitemap-';
-const CACHE_NAME = 'sitemap-v1.1.2';
+const CACHE_NAME = 'sitemap-v1.1.3';
 
 const APP_SHELL = [
   './',

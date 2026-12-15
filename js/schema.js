@@ -1,7 +1,7 @@
 // Versioned state schema, strict import validation, and pure import merge helpers.
 
 import {
-  APP_NAME, SCHEMA_VERSION, EXPORT_VERSION, DEVICE_TYPES, DEVICE_TYPE_SET, END_REASONS,
+  APP_NAME, SCHEMA_VERSION, EXPORT_VERSION, SOKERI_FORMAT, SOKERI_VERSION, DEVICE_TYPES, DEVICE_TYPE_SET, END_REASONS,
   CONCERN_SET, LANGUAGES, THEMES, HEMISPHERES, PRESETS, LIMITS, DAY_MS,
 } from './constants.js';
 import { getPresetZoneIds, isZoneId, sortZoneIds, presetForZoneIds } from './zones.js';
@@ -325,6 +325,13 @@ export function validateImportPayload(payload, { existingPlacements = [], now = 
   if (!isPlainObject(payload)) {
     return { ok: false, errors: [{ code: 'notObject' }], sanitized: null, preview: null };
   }
+  if (payload.format === SOKERI_FORMAT) {
+    const converted = sokeriEnvelopeToBackup(payload);
+    if (!converted.ok) {
+      return { ok: false, errors: converted.errors, sanitized: null, preview: null };
+    }
+    payload = converted.backup;
+  }
   if (payload.app !== APP_NAME) errors.push({ code: 'invalidApp' });
   if (payload.schemaVersion !== SCHEMA_VERSION) errors.push({ code: 'unsupportedVersion' });
 
@@ -462,6 +469,93 @@ export function serializeExport(state, now = new Date()) {
     exportedAt: new Date(now).toISOString(),
     settings: deepClone(state.settings),
     placements: deepClone(state.placements),
+  };
+}
+
+const SOKERI_VERSION_RE = /^1\.\d+$/;
+const SOKERI_SITE_ID = /^[A-Za-z0-9._:-]{1,120}$/;
+
+/** Write the shared .sokeri.json envelope (version 1.1) from Site Map records. */
+export function serializeSokeriExport(state, { version = SOKERI_VERSION } = {}, now = new Date()) {
+  const sites = (state.placements || []).map((p) => {
+    const site = { id: p.id, device: p.deviceType, zone: p.zoneId, at: p.start };
+    if (p.end) {
+      site.end = p.end;
+      site.endedBecause = END_REASONS.includes(p.endReason) ? p.endReason : 'completed';
+    }
+    if (p.brand) site.brand = p.brand;
+    if (p.adhesive) site.adhesive = p.adhesive;
+    if (p.skinPrep) site.skinPrep = p.skinPrep;
+    if (typeof p.needleLength === 'number') site.needleMm = p.needleLength;
+    if (Array.isArray(p.concerns) && p.concerns.length > 0) site.concerns = [...p.concerns];
+    if (p.notes) site.notes = p.notes;
+    if (p.isDemo) site.sample = true;
+    return site;
+  });
+  return {
+    format: SOKERI_FORMAT,
+    version: SOKERI_VERSION,
+    generator: { tool: 'sitemap', version: String(version || SOKERI_VERSION) },
+    exportedAt: new Date(now).toISOString(),
+    units: { glucose: 'mmol/L', insulin: 'U', carbohydrate: 'g', ketones: 'mmol/L' },
+    subject: { type: 'self', timeZone: 'UTC' },
+    readings: [],
+    meals: [],
+    doses: [],
+    cycles: [],
+    notes: [],
+    sites,
+  };
+}
+
+/**
+ * Turn a .sokeri.json envelope (version 1.1 or later) into the backup shape
+ * validateImportPayload already checks, one raw placement per site record.
+ * A site without a usable id gets a stable id from its time and position.
+ */
+export function sokeriEnvelopeToBackup(envelope) {
+  const version = typeof envelope.version === 'string' ? envelope.version : '';
+  if (!SOKERI_VERSION_RE.test(version)) {
+    return { ok: false, errors: [{ code: 'sokeriVersion' }], backup: null };
+  }
+  const minor = Number(version.split('.')[1]);
+  if (!Array.isArray(envelope.sites) || minor < 1) {
+    return { ok: false, errors: [{ code: 'sokeriNoSites' }], backup: null };
+  }
+  if (envelope.sites.length > LIMITS.maxImportRecords) {
+    return { ok: false, errors: [{ code: 'tooManyRecords' }], backup: null };
+  }
+  const placements = envelope.sites.map((site, index) => {
+    const src = isPlainObject(site) ? site : {};
+    const rawId = typeof src.id === 'string' ? src.id.trim() : '';
+    const atMs = typeof src.at === 'string' ? Date.parse(src.at) : NaN;
+    const id = SOKERI_SITE_ID.test(rawId) ? rawId : `sokeri-${Number.isFinite(atMs) ? atMs : 0}-${index + 1}`;
+    return {
+      id,
+      deviceType: src.device,
+      zoneId: src.zone,
+      start: src.at,
+      end: src.end ?? undefined,
+      endReason: src.endedBecause ?? undefined,
+      brand: src.brand,
+      adhesive: src.adhesive,
+      skinPrep: src.skinPrep,
+      needleLength: src.needleMm,
+      concerns: src.concerns,
+      concernsResolved: false,
+      notes: src.notes,
+      isDemo: src.sample === true,
+    };
+  });
+  return {
+    ok: true,
+    errors: [],
+    backup: {
+      app: APP_NAME,
+      exportVersion: EXPORT_VERSION,
+      schemaVersion: SCHEMA_VERSION,
+      placements,
+    },
   };
 }
 

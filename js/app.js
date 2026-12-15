@@ -24,7 +24,7 @@ import {
 } from './analytics.js';
 import {
   createInitialState, createDefaultSettings, normalizeSettings, validateImportPayload, applyImport,
-  serializeExport, repairStoredState, rememberSuggestion, sanitizeSuggestionList,
+  serializeExport, serializeSokeriExport, repairStoredState, rememberSuggestion, sanitizeSuggestionList,
 } from './schema.js';
 import {
   initStorage, getStorageMode, readStoredState, writeStoredState, clearStoredState,
@@ -41,7 +41,7 @@ const VIEWS = ['map', 'log', 'worn', 'analytics', 'settings'];
 const ANALYTICS_TABS = ['questions', 'sites', 'adhesives', 'seasons', 'skin', 'balance'];
 const DATA_TABS = ['sites', 'adhesives', 'seasons'];
 const NOTIFIED_KEY = 'sitemap.notified.v1';
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const LANGUAGE_LABEL_KEYS = {
   tr: 'settings.languageTr',
   en: 'settings.languageEn',
@@ -2425,6 +2425,10 @@ function renderSettingsView() {
           <p class="field-hint">${esc(t('data.exportJsonHint'))}</p>
         </div>
         <div class="data-item">
+          <button type="button" class="btn btn-secondary" data-action="export-sokeri">${icon('download', { size: 18 })}<span>${esc(t('data.exportSokeri'))}</span></button>
+          <p class="field-hint">${esc(t('data.exportSokeriHint'))}</p>
+        </div>
+        <div class="data-item">
           <button type="button" class="btn btn-secondary" data-action="export-csv">${icon('download', { size: 18 })}<span>${esc(t('data.exportCsv'))}</span></button>
           <p class="field-hint">${esc(t('data.exportCsvHint'))}</p>
         </div>
@@ -2526,6 +2530,19 @@ async function exportJsonFile() {
   const ok = downloadFile(`sitemap-backup-${fileStamp()}.json`, JSON.stringify(payload, null, 2), 'application/json');
   if (!ok) showToast(t('data.downloadFailed'));
   else showToast(t(state.placements.length > 0 ? 'data.exportedJson' : 'data.exportEmpty'));
+}
+
+async function exportSokeriFile() {
+  let payload;
+  try {
+    payload = serializeSokeriExport(state, { version: APP_VERSION }, new Date());
+  } catch {
+    showToast(t('data.downloadFailed'));
+    return;
+  }
+  const ok = downloadFile(`sitemap-${fileStamp()}.sokeri.json`, JSON.stringify(payload, null, 2), 'application/json');
+  if (!ok) showToast(t('data.downloadFailed'));
+  else showToast(t(state.placements.length > 0 ? 'data.exportedSokeri' : 'data.exportEmpty'));
 }
 
 function csvCell(value) {
@@ -3321,6 +3338,9 @@ async function handleActionClick(target) {
       break;
     case 'export-json':
       await exportJsonFile();
+      break;
+    case 'export-sokeri':
+      await exportSokeriFile();
       break;
     case 'export-csv':
       await exportCsvFile();
