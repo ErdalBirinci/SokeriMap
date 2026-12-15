@@ -208,7 +208,7 @@ If you use a custom domain, HTTPS is provided by GitHub Pages and is required fo
 The service worker uses a versioned cache. When you change any cached file, bump the cache name in `sw.js`:
 
 ```js
-const CACHE_NAME = 'sitemap-v1.1.1';
+const CACHE_NAME = 'sitemap-v1.1.2';
 ```
 
 Also update `APP_VERSION` in `js/app.js` and the package version when you release a new build. Old caches are deleted on activation. Add any new app files, locale files or screenshots to `APP_SHELL` in `sw.js` so they work offline.
@@ -219,7 +219,7 @@ Also update `APP_VERSION` in `js/app.js` and the package version when you releas
 
 - **Manifest:** `manifest.json` starts at `./app.html`, uses scope `./`, runs in `standalone` display mode and declares normal and maskable icons.
 - **Installed app:** the home-screen app opens `app.html` directly. The landing page shares the same scope and manifest, so installing from the landing page or from the app gives the same installed app.
-- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sitemap-v1.1.1`.
+- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sitemap-v1.1.2`.
 - **Navigation fallback:** offline navigations that are not in the cache fall back to the landing page shell.
 - **Notifications:** the page asks the service worker to show notifications. Permission is optional and only requested after a user action.
 
@@ -287,7 +287,7 @@ landing/            app screenshots used on the landing page
 docs/screenshots/   screenshots used in this README
 styles.css          responsive, dark, large-text and print styles
 manifest.json       PWA manifest (start_url: ./app.html)
-sw.js               cache-first service worker (sitemap-v1.1.1)
+sw.js               cache-first service worker (sitemap-v1.1.2)
 js/
   app.js            controller, routing, views, dialogs, actions
   app-locales/      German, French, Spanish and Italian app dictionaries
