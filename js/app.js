@@ -41,7 +41,7 @@ const VIEWS = ['map', 'log', 'worn', 'analytics', 'settings'];
 const ANALYTICS_TABS = ['questions', 'sites', 'adhesives', 'seasons', 'skin', 'balance'];
 const DATA_TABS = ['sites', 'adhesives', 'seasons'];
 const NOTIFIED_KEY = 'sitemap.notified.v1';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const LANGUAGE_LABEL_KEYS = {
   tr: 'settings.languageTr',
   en: 'settings.languageEn',
