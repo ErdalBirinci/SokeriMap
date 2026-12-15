@@ -1,0 +1,14 @@
+{
+  "name": "site-map",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Private, installable body-map log for insulin injection, infusion set and CGM sensor sites.",
+  "scripts": {
+    "test": "node tests.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
