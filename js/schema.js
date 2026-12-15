@@ -24,7 +24,7 @@ const DEFAULT_SUGGESTIONS = {
 
 export function createDefaultSettings() {
   return {
-    language: 'tr',
+    language: 'en',
     hemisphere: 'north',
     theme: 'auto',
     largeText: false,

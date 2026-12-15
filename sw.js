@@ -2,16 +2,21 @@
 // Bump CACHE_NAME whenever any cached file changes.
 
 const CACHE_PREFIX = 'sitemap-';
-const CACHE_NAME = 'sitemap-v1.0.7';
+const CACHE_NAME = 'sitemap-v1.1.0';
 
 const APP_SHELL = [
   './',
   './index.html',
+  './app.html',
   './landing.html',
   './landing.css',
   './styles.css',
   './manifest.json',
   './js/app.js',
+  './js/app-locales/de.js',
+  './js/app-locales/fr.js',
+  './js/app-locales/es.js',
+  './js/app-locales/it.js',
   './js/landing.js',
   './js/landing-i18n.js',
   './js/landing-locales/tr.js',
@@ -120,7 +125,7 @@ self.addEventListener('message', (event) => {
         icon: payload.icon || './icons/icon-192.png',
         badge: payload.badge || './icons/icon-192.png',
         lang: payload.lang || undefined,
-        data: { url: (payload.data && payload.data.url) || './#/worn' },
+        data: { url: (payload.data && payload.data.url) || './app.html#/worn' },
       }).catch(() => {}),
     );
   }
@@ -128,7 +133,7 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const relative = (event.notification.data && event.notification.data.url) || './#/worn';
+  const relative = (event.notification.data && event.notification.data.url) || './app.html#/worn';
   let targetUrl;
   try {
     targetUrl = new URL(relative, self.registration.scope).href;

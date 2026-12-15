@@ -1,5 +1,10 @@
-// Every user-facing string lives in this single object. Turkish is the default.
+// Every user-facing string lives in this single registry. English is the default.
 // Values can be strings with {placeholders} or functions that receive the variables.
+
+import de from './app-locales/de.js';
+import fr from './app-locales/fr.js';
+import es from './app-locales/es.js';
+import it from './app-locales/it.js';
 
 const percentEn = (value, digits = 0) => `${Number(value).toFixed(digits)}%`;
 const percentTr = (value, digits = 0) => `%${Number(value).toFixed(digits).replace('.', ',')}`;
@@ -502,6 +507,10 @@ export const i18n = {
       languageTitle: 'Dil',
       languageTr: 'Türkçe',
       languageEn: 'English',
+      languageDe: 'Deutsch',
+      languageFr: 'Français',
+      languageEs: 'Español',
+      languageIt: 'Italiano',
       appearanceTitle: 'Görünüm',
       themeLabel: 'Tema',
       themeAuto: 'Otomatik (cihaz ayarı)',
@@ -1187,6 +1196,10 @@ export const i18n = {
       languageTitle: 'Language',
       languageTr: 'Türkçe',
       languageEn: 'English',
+      languageDe: 'Deutsch',
+      languageFr: 'Français',
+      languageEs: 'Español',
+      languageIt: 'Italiano',
       appearanceTitle: 'Appearance',
       themeLabel: 'Theme',
       themeAuto: 'Auto (device setting)',
@@ -1377,12 +1390,16 @@ export const i18n = {
       actionFailed: 'The action could not be completed.',
     },
   },
+  de,
+  fr,
+  es,
+  it,
 };
 
-let currentLanguage = 'tr';
+let currentLanguage = 'en';
 
 export function setLanguage(lang) {
-  currentLanguage = i18n[lang] ? lang : 'tr';
+  currentLanguage = i18n[lang] ? lang : 'en';
   return currentLanguage;
 }
 
@@ -1410,8 +1427,17 @@ export function t(key, vars = {}) {
   return String(value).replace(/\{(\w+)\}/g, (_, name) => (vars[name] === undefined ? `{${name}}` : String(vars[name])));
 }
 
+const LOCALES = {
+  tr: 'tr-TR',
+  en: 'en-GB',
+  de: 'de-DE',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  it: 'it-IT',
+};
+
 export function getLocale(lang = currentLanguage) {
-  return lang === 'tr' ? 'tr-TR' : 'en-GB';
+  return LOCALES[lang] || 'en-GB';
 }
 
 export function formatNumber(value, options = {}) {

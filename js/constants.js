@@ -13,7 +13,7 @@ export const END_REASONS = ['completed', 'fell_off', 'failed', 'skin_reaction', 
 export const CONCERNS = ['lump', 'redness', 'bruise', 'pain', 'itching', 'bleeding', 'leakage'];
 export const CONCERN_SET = new Set(CONCERNS);
 
-export const LANGUAGES = ['tr', 'en'];
+export const LANGUAGES = ['tr', 'en', 'de', 'fr', 'es', 'it'];
 export const THEMES = ['auto', 'light', 'dark'];
 export const HEMISPHERES = ['north', 'south'];
 export const PRESETS = ['adult', 'kids', 'pregnancy', 'custom'];

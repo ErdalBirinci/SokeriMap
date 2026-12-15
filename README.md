@@ -1,20 +1,63 @@
+<p align="center">
+  <img src="icons/icon.svg" alt="Site Map app icon" width="96" height="96">
+</p>
+
 # Site Map
 
-A private, installable body-map log for people with type 1 diabetes who use insulin injections, insulin pump infusion sets and/or CGM sensors.
+**A private, installable body-map log for people with type 1 diabetes who use insulin injections, insulin pump infusion sets and/or CGM sensors.**
 
-Site Map helps you rotate sites, record what happened, and look back at your own patterns. It is a logging and visualization tool — **not a medical device** and not medical advice.
+Site Map helps you rotate sites, record what happened and look back at your own patterns. It is a logging and visualisation tool — **not a medical device** and not medical advice.
+
+**Live site:** [Landing page](https://erdalbirinci.github.io/SiteMap/) · [Open the app](https://erdalbirinci.github.io/SiteMap/app.html)
+
+- **Default language:** English
+- **App languages:** English, Türkçe, Deutsch, Français, Español, Italiano
+- **Landing page languages:** six, with the same language names
+- **Installable PWA:** offline app shell, standalone display and maskable icons
+- **No accounts, no analytics, no server and no runtime dependencies**
+
+---
+
+## Screenshots
+
+### Landing page
+
+<p align="center">
+  <img src="docs/screenshots/landing.png" alt="Site Map landing page in English with the hero section, language menu and Open app button" width="920">
+</p>
+
+The root address is the landing page. Every **Open app** link goes to `app.html`.
+
+### App screens
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="landing/app-map.png" alt="Body map screen with zone colours, device selector and rested site suggestions" width="230"><br>
+      <sub><strong>Body map and rested sites</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="landing/app-worn.png" alt="Currently worn screen with day counters for an infusion set and a CGM sensor" width="230"><br>
+      <sub><strong>Currently worn counters</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="landing/app-analytics.png" alt="Analytics screen showing average wear time by zone" width="230"><br>
+      <sub><strong>Insights and wear time</strong></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## Features
 
 - **Front and back body map** with stable zone IDs, large tap targets and a full list alternative for keyboard and screen-reader users.
-- **Three device types**: injection (pen or syringe), infusion set and CGM sensor. Choose any combination.
-- **Fast logging**: tap a zone, confirm the time, save. Optional brand, adhesive, skin prep, notes, needle length and skin-concern flags.
-- **Rested-site suggestions**: up to three zones ranked by days since last use, based only on your own log. Hidden, unresolved-flagged, active and resting zones are not suggested.
+- **Three device types:** injection (pen or syringe), infusion set and CGM sensor. Choose any combination.
+- **Fast logging:** tap a zone, confirm the time and save. Optional brand, adhesive, skin prep, notes, needle length and skin-concern flags.
+- **Rested-site suggestions:** up to three zones ranked by days since last use, based only on your own log. Hidden, unresolved-flagged, active and resting zones are not suggested.
 - **One-tap “Same side, next zone”** shortcut for frequent injections, plus a compact manual form.
 - **Currently worn** list with live “day X of Y” counters, overdue banners and end reasons.
-- **Optional local notifications** when a sensor or set reaches its nominal wear time (permission required; see limitations).
+- **Optional local notifications** when a sensor or set reaches its nominal wear time. Permission is required; see the limitations.
 - **Heatmap** with 30 / 90 / 365-day and all-time windows, fixed count bands, patterns, numbers, a legend and a table alternative.
 - **Descriptive analytics** with sample sizes everywhere:
   - wear time by zone (average, median, early-end rate)
@@ -23,10 +66,34 @@ Site Map helps you rotate sites, record what happened, and look back at your own
   - skin-concern counts by zone and month
   - rotation evenness over the last 60 days
   - a Questions tab that jumps to the right chart
-- **Data ownership**: JSON export/import with strict validation and a preview, merge or replace; CSV export; one-page printable summary; two-step delete-all.
-- **Settings**: Turkish (default) or English, hemisphere, devices, nominal wear, minimum rest, visible zones, suggestion lists, notifications, theme (auto/light/dark), large text, reset defaults.
-- **Installable PWA** with offline app shell, versioned cache and maskable icons.
-- **No accounts, no analytics, no server, no network requests after load.**
+- **Data ownership:** JSON export/import with strict validation and a preview, merge or replace; CSV export; one-page printable summary; two-step delete-all.
+- **Settings:** six languages, hemisphere, devices, nominal wear, minimum rest, visible zones, suggestion lists, notifications, theme (auto/light/dark), large text and reset defaults.
+- **Installable PWA** with an offline app shell, versioned cache and maskable icons.
+- **Privacy by design:** no accounts, no analytics, no server and no network requests after load.
+
+---
+
+## Languages
+
+English is the default language for both the landing page and the app. All six languages are complete app translations and can be selected during onboarding or later in **Settings → Language**.
+
+| Language | Code | App | Landing page |
+| --- | --- | --- | --- |
+| English | `en` | Default | Default |
+| Türkçe | `tr` | Yes | Yes |
+| Deutsch | `de` | Yes | Yes |
+| Français | `fr` | Yes | Yes |
+| Español | `es` | Yes | Yes |
+| Italiano | `it` | Yes | Yes |
+
+<p align="center">
+  <img src="docs/screenshots/onboarding.png" alt="English onboarding screen with six language options: Türkçe, English, Deutsch, Français, Español and Italiano" width="300">
+</p>
+
+- The landing page language is stored separately in `sitemap.landingLang`.
+- The app language is part of the saved app state and is kept when you export or import a JSON backup.
+- Dates, numbers and percentages use the locale of the selected app language. Turkish uses the `%42` percent format; the other languages use locale-aware `Intl` formatting.
+- The `DELETE` confirmation word is intentional and stays `DELETE` in every language.
 
 ---
 
@@ -39,6 +106,7 @@ All data stays on your device.
 - The Content-Security-Policy sets `connect-src 'none'`, so the app cannot send your data anywhere.
 - Exported JSON and CSV files are created locally by your browser. You choose where they go.
 - Clearing site data, uninstalling the PWA or using a private window can remove your log. Export a backup regularly.
+- The service worker caches only the local app shell and landing page assets. It does not contact an external server.
 
 ---
 
@@ -56,9 +124,7 @@ All data stays on your device.
 
 ## Run locally
 
-No build step, npm install or server-side code is required to run the app.
-
-Because the app uses ES modules and a service worker, open it through a local HTTP server rather than `file://`:
+No build step is required to run the app. Because it uses ES modules and a service worker, open it through a local HTTP server rather than `file://`:
 
 ```bash
 # Python 3
@@ -68,21 +134,42 @@ python -m http.server 8000 --bind 127.0.0.1
 bunx serve . --port 8000
 ```
 
-Then open <http://127.0.0.1:8000/>.
+Then open:
+
+- **Landing page:** <http://127.0.0.1:8000/>
+- **App:** <http://127.0.0.1:8000/app.html>
 
 Service workers require `http://localhost`, `http://127.0.0.1` or HTTPS. They do not work from `file://`.
 
-### Run the self-tests
+### App routes
 
-Open `tests.html` in the same local server, or run the pure-function tests with Node:
+The app uses hash routes, so it works from any subfolder without server rewrites.
+
+| Route | View |
+| --- | --- |
+| `app.html#/map` | Body map, rested suggestions and heatmap |
+| `app.html#/log` | Manual entry and quick injection |
+| `app.html#/worn` | Active sensors and infusion sets, plus history |
+| `app.html#/analytics` | Questions, sites, adhesives, seasons, skin and balance |
+| `app.html#/settings` | Language, appearance, devices, zones, wear times, data and reset |
+
+---
+
+## Tests
+
+### Pure-function self-tests
+
+Open `tests.html` in a local server, or run the tests with Node:
 
 ```bash
-node --input-type=module -e "import('./tests.js')"
+npm test
+# or directly:
+node tests.js
 ```
 
 The tests cover rest-day ranking, hidden/flagged/active/resting exclusions, wear averages and medians, early-end rates, season mapping for both hemispheres, month mapping, concern counts, minimum sample sizes, import validation and merge/replace, migration, repair and demo generation.
 
-### Run the end-to-end tests
+### End-to-end tests
 
 The Playwright tests use a small local Node static server and Chromium. Install the dev dependency and browser once:
 
@@ -97,48 +184,55 @@ Then run:
 npm run test:e2e
 ```
 
-The suite covers onboarding, logging a sensor placement, ending a worn device, reloading offline, the two-step delete-all flow, JSON replace import, reminder notifications with mocked permission and a notification click that opens the worn view, and the landing page service worker and offline reload. Each test uses a fresh browser context and temporary data. The app itself still has no runtime dependencies.
-
-### Open the landing page
-
-Start a local server as described above and open <http://127.0.0.1:8000/landing.html>. The landing page introduces Site Map with a detailed feature tour, privacy and accessibility sections and an FAQ. It is available in Turkish, English, German, French, Spanish and Italian, opens in English by default, and works from a subfolder such as `/SiteMap/landing.html`. It also registers the shared service worker, so the landing page and the app open offline. The shared manifest lets the browser install the app.
+The suite covers onboarding and all six language buttons, logging a sensor placement, ending a worn device, offline app reload, the two-step delete-all flow, JSON replace import, reminder notifications with mocked permission and a notification click that opens the worn view, plus the root landing page service worker, offline reload and navigation into the app. Each test uses a fresh browser context and temporary data. The app itself still has no runtime dependencies.
 
 ---
 
 ## Deploy to GitHub Pages
 
-1. Create a repository, for example `SiteMap`.
-2. Put every file in the repository root (keep the `js/` and `icons/` folders).
-3. Commit and push to the `main` branch.
-4. In **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-5. Open the app at <https://erdalbirinci.github.io/SiteMap/> or the landing page at <https://erdalbirinci.github.io/SiteMap/landing.html>.
+The live site is published from the `main` branch root:
 
-All paths are relative (`./`, `js/...`, `icons/...`), so the app works from a subfolder such as `/SiteMap/`. No base-path configuration is needed.
+1. Put every file in the repository root and keep the `js/`, `icons/`, `landing/` and `docs/` folders.
+2. Commit and push to the `main` branch.
+3. In **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
+4. Open the landing page at <https://erdalbirinci.github.io/SiteMap/> or the app at <https://erdalbirinci.github.io/SiteMap/app.html>.
+
+All paths are relative (`./`, `app.html`, `js/...`, `icons/...`), so the site works from a subfolder such as `/SiteMap/`. No base-path configuration is needed.
+
+`index.html` is the landing page. `app.html` is the app shell. The old `landing.html` address redirects to `./`, so existing links keep working.
 
 If you use a custom domain, HTTPS is provided by GitHub Pages and is required for service worker installation.
 
 ### Update the cache after changing files
 
-The service worker uses a versioned cache. When you change app files, bump the cache name in `sw.js`:
+The service worker uses a versioned cache. When you change any cached file, bump the cache name in `sw.js`:
 
 ```js
-const CACHE_NAME = 'sitemap-v1.0.7';
+const CACHE_NAME = 'sitemap-v1.1.0';
 ```
 
-Also update `APP_VERSION` in `js/app.js` if you show the version in the UI. Old caches are deleted on activation.
+Also update `APP_VERSION` in `js/app.js` and the package version when you release a new build. Old caches are deleted on activation. Add any new app files, locale files or screenshots to `APP_SHELL` in `sw.js` so they work offline.
 
 ---
 
-## Install on Android
+## PWA and offline support
 
-1. Open the deployed site in Chrome.
+- **Manifest:** `manifest.json` starts at `./app.html`, uses scope `./`, runs in `standalone` display mode and declares normal and maskable icons.
+- **Installed app:** the home-screen app opens `app.html` directly. The landing page shares the same scope and manifest, so installing from the landing page or from the app gives the same installed app.
+- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sitemap-v1.1.0`.
+- **Navigation fallback:** offline navigations that are not in the cache fall back to the landing page shell.
+- **Notifications:** the page asks the service worker to show notifications. Permission is optional and only requested after a user action.
+
+### Install on Android
+
+1. Open the deployed site in Chrome. You can start from the landing page or from `/app.html`.
 2. Tap the **⋮** menu.
 3. Choose **Add to Home screen** / **Install app**.
 4. Confirm. Site Map opens in its own window and works offline after the first successful load.
 
 If the install prompt does not appear, make sure the site is served over HTTPS and that `manifest.json` and the 192/512 PNG icons load without errors.
 
-## Install on iPhone or iPad
+### Install on iPhone or iPad
 
 1. Open the deployed site in **Safari** (not Chrome on iOS).
 2. Tap the **Share** button.
@@ -178,29 +272,32 @@ inkscape icons/maskable.svg --export-type=png --export-filename=icons/maskable-5
 
 **Headless Chrome** (render an HTML wrapper with the SVG at the target size, then screenshot). Keep the maskable background full-bleed and the main mark inside the central safe zone. Verify the PNG dimensions before committing.
 
-The manifest uses `#F7F6F2` as the theme/background color and declares both `any` and `maskable` icons.
+The manifest uses `#F7F6F2` as the theme/background colour and declares both `any` and `maskable` icons.
 
 ---
 
 ## Project structure
 
 ```
-index.html          app shell, CSP, manifest link
-landing.html        six-language landing page
+index.html          six-language landing page at the site root
+app.html            app shell, CSP, manifest link
+landing.html        redirect from the old landing URL to ./
 landing.css         landing page styles
 landing/            app screenshots used on the landing page
+docs/screenshots/   screenshots used in this README
 styles.css          responsive, dark, large-text and print styles
-manifest.json       PWA manifest
-sw.js               cache-first service worker
+manifest.json       PWA manifest (start_url: ./app.html)
+sw.js               cache-first service worker (sitemap-v1.1.0)
 js/
   app.js            controller, routing, views, dialogs, actions
-  landing.js        landing page language switch and reveal effects
+  app-locales/      German, French, Spanish and Italian app dictionaries
+  landing.js        landing page language switch, reveal effects and SW registration
   landing-i18n.js   landing language registry
   landing-locales/  landing translations (tr, en, de, fr, es, it)
+  i18n.js           six-language app registry, helpers and formatters
   constants.js      shared constants and limits
   util.js           escaping, dates, cloning, suggestions
   zones.js          stable zone definitions and presets
-  i18n.js           Turkish and English strings + formatters
   rotation.js       rest days, ranking, heatmap, evenness, day counters
   analytics.js      wear, group, season, month and concern statistics
   schema.js         defaults, validation, migration, import/export
@@ -214,8 +311,10 @@ tests.html          browser test runner
 tests.js            pure-function tests
 playwright.config.js Playwright test configuration
 tests/
-  e2e/core-flows.spec.js  browser end-to-end tests
-  static-server.mjs       local static server for the browser tests
+  e2e/core-flows.spec.js    app browser end-to-end tests
+  e2e/landing-pwa.spec.js   landing service worker and offline test
+  static-server.mjs         local static server for the browser tests
+LICENSE             MIT licence
 ```
 
 ---
@@ -237,7 +336,7 @@ Export envelope:
 
 Each placement has a stable ID, device type, zone ID, ISO start/end times, optional end reason, brand, adhesive, skin prep, notes, needle length, concern flags and a demo marker. Injections are point records (`end` equals `start`, reason `completed`). Sensors and infusion sets are active while `end` is `null`.
 
-Import is strict: wrong app name, unsupported schema version, duplicate IDs, invalid dates, unknown zones or invalid settings reject the file with a readable error list. Nothing is written until you confirm the preview.
+Import is strict: wrong app name, unsupported schema version, duplicate IDs, invalid dates, unknown zones or invalid settings reject the file with a readable error list. Nothing is written until you confirm the preview. Supported language codes are `tr`, `en`, `de`, `fr`, `es` and `it`.
 
 ---
 
@@ -259,36 +358,37 @@ Import is strict: wrong app name, unsupported schema version, duplicate IDs, inv
 
 Use a fresh browser profile or clear site data before starting.
 
-### First run and onboarding
-- [ ] App opens in Turkish by default; the onboarding acknowledgement is required.
-- [ ] Switching to English updates all visible strings, including dialogs and analytics.
-- [ ] The safety acknowledgement cannot be skipped; after accepting, the bottom navigation appears.
-- [ ] Reload keeps the acknowledged state.
+### Landing page and navigation
+- [ ] Open `/`; the landing page loads in English and the root URL stays `/`.
+- [ ] Every **Open app** link goes to `app.html`.
+- [ ] Switch the landing language through all six languages; headings, labels, alt text and the showcase region label change.
+- [ ] `landing.html` redirects to `./`.
+- [ ] Reload once online, switch to offline and reload; the landing page still opens in English.
 
-### Logging
-- [ ] Log an injection in two or three taps from the Log tab.
-- [ ] The “Same side, next zone” shortcut logs a sensible zone and shows a confirmation.
-- [ ] Log a sensor and an infusion set; both appear in **Currently worn** with “day X of Y”.
-- [ ] Optional fields (brand, adhesive, prep, notes, needle length, concerns) save and reload.
-- [ ] A flagged zone shows the neutral “Mention this to your diabetes care team.” message.
-- [ ] Edit a record; changes persist after reload.
-- [ ] Delete a record; confirmation appears and the record disappears.
-- [ ] End a sensor/set with each reason; the history shows actual wear and reason.
+### First run and onboarding
+- [ ] The app opens at `app.html`, `html lang="en"` and the onboarding title is in English.
+- [ ] Six language buttons are shown and fit on a 390 px wide screen.
+- [ ] Switch through all six languages; the onboarding text and subtitle change.
+- [ ] Finishing without the acknowledgement checkbox shows the English error and keeps the onboarding screen.
+- [ ] Finishing after ticking the checkbox opens the map and saves the chosen language.
+
+### Logging and worn devices
+- [ ] Log an injection and a sensor from the map.
+- [ ] Use “Same side, next zone” and undo the quick log.
+- [ ] Confirm the sensor appears under **Worn** with a day counter.
+- [ ] End the sensor with a reason; it moves to history.
+- [ ] Check that an unresolved skin concern shows the neutral care-team message.
 
 ### Map and rotation
-- [ ] Front/back toggle works on a narrow screen; both maps show side by side on a wide screen.
-- [ ] Recommended zones show numbered badges and are announced in the accessible list.
-- [ ] Hidden zones disappear from the map and the list.
-- [ ] Resting zones are muted/dashed but still selectable.
-- [ ] Heatmap windows 30/90/365/all update counts, legend and table.
-- [ ] Keyboard: Tab reaches zones, Enter/Space selects a zone, focus is visible.
-- [ ] Screen reader: zone labels include state, last use and use counts.
+- [ ] Toggle front/back and switch between log and heatmap modes.
+- [ ] Check zone list alternative and heatmap table.
+- [ ] Hidden zones do not appear or get suggested.
+- [ ] Resting, active and flagged zones are excluded from suggestions.
+- [ ] Change language in Settings and confirm map labels, zone names and counts update.
 
 ### Analytics
-- [ ] With no data, every tab shows a friendly empty state.
-- [ ] Load sample data from Settings; charts and tables appear.
-- [ ] Groups with fewer than three records show “Not enough data yet”.
-- [ ] Sensor/infusion context selector changes the Sites, Adhesive and Seasons tabs.
+- [ ] Load sample data and inspect all six tabs.
+- [ ] The device context selector changes the Sites, Adhesive and Seasons tabs.
 - [ ] Hemisphere switch changes season labels and counts.
 - [ ] Questions tab jumps to the matching tab.
 - [ ] Every chart has a visible text summary or equivalent table.
@@ -297,18 +397,21 @@ Use a fresh browser profile or clear site data before starting.
 - [ ] Export JSON; the file downloads and contains settings and placements.
 - [ ] Import the same JSON in merge mode: duplicates are skipped, nothing is lost.
 - [ ] Import in replace mode: records and settings are replaced after confirmation.
-- [ ] Import an invalid file: a readable error list appears and no data changes.
+- [ ] Import a file with language `de`, `fr`, `es` or `it`; the app uses that language after replace import.
+- [ ] Import an invalid file with language `ja`; a readable error list appears and no data changes.
 - [ ] Export CSV; open it in a spreadsheet and check headers and rows.
 - [ ] Print preview fits one page with the heatmap, key stats and recent records.
-- [ ] Delete all data requires two confirmations and leaves an empty app.
+- [ ] Delete all data: the prompt asks you to type `DELETE`; after confirmation the app resets to English onboarding.
 - [ ] Load sample data, then remove it in one tap; only demo records disappear.
 
 ### Offline and install
-- [ ] After one online load, switch the browser to offline and reload; the app shell and data still work.
-- [ ] Service worker installs without errors; old caches are removed after a version bump.
-- [ ] Install on Android/iOS; the icon is correct and the app opens standalone.
+- [ ] After one online load, switch the browser to offline and reload `app.html`; the app shell and data still work.
+- [ ] Open `/` online, then offline; the landing page loads and its **Open app** link opens the cached app.
+- [ ] Service worker installs without errors; the old cache is removed after a version bump.
+- [ ] Check the manifest in DevTools: `start_url` is `./app.html`, `display` is `standalone`, and 192/512 PNG icons load.
+- [ ] Install on Android/iOS; the icon is correct and the app opens standalone at `app.html`.
 - [ ] No network requests appear in DevTools after load (CSP `connect-src 'none'`).
-- [ ] No console errors during onboarding, logging, analytics, import/export or print.
+- [ ] No console errors during onboarding, language switching, logging, analytics, import/export or print.
 
 ### Accessibility and display
 - [ ] Light, dark and auto themes have readable contrast.
@@ -329,15 +432,15 @@ Use a fresh browser profile or clear site data before starting.
 - Minimum rest periods are user-configurable defaults, not clinical guidance.
 - Sample-size minimum is three ended placements per group.
 - The app is designed for one user and one browser profile; multi-user or multi-device sync is out of scope.
-- Turkish is the default language; English is a full translation.
+- English is the default app and landing language. Turkish, German, French, Spanish and Italian are full translations.
 - The printable summary is a one-page A4 portrait layout.
 
 ---
 
-## Suggested next steps
+## License
 
-1. **Add a guided skin-check reminder** that asks about a flagged zone after a set number of days and records resolution without interpreting the skin.
-2. **Add a “site diary” photo attachment** stored locally in IndexedDB, with explicit privacy warnings and export support.
-3. **Add trend comparisons** (last 30 vs previous 30 days) with confidence caveats and the same minimum-sample rules.
-4. **Add a clinician share sheet** that exports a de-identified PDF/CSV bundle with a chosen date range.
-5. **Add browser tests for import/export** and an accessibility audit in CI.
+This project is released under the **MIT License**. See [LICENSE](LICENSE) for the full text.
+
+Copyright © 2026 Erdal Birinci.
+
+Playwright is used as a development dependency under the Apache-2.0 licence. It is not bundled with the app.

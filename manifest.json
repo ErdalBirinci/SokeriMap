@@ -1,11 +1,11 @@
 {
-  "id": "./",
+  "id": "./app.html",
   "name": "Site Map",
   "short_name": "Site Map",
   "description": "A private log and body map for insulin injection, infusion set and CGM sensor sites. Not a medical device.",
-  "lang": "tr",
+  "lang": "en",
   "dir": "ltr",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F7F6F2",
@@ -47,7 +47,7 @@
     {
       "name": "Log a placement",
       "short_name": "Log",
-      "url": "./#/log",
+      "url": "./app.html#/log",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -59,7 +59,7 @@
     {
       "name": "Currently worn",
       "short_name": "Worn",
-      "url": "./#/worn",
+      "url": "./app.html#/worn",
       "icons": [
         {
           "src": "icons/icon-192.png",

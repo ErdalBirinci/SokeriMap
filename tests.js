@@ -469,7 +469,7 @@ test('import rejects wrong app, version, duplicates and invalid settings', () =>
   assert(validateImportPayload(duplicate, { now: NOW }).errors.some((error) => error.code === 'duplicateId'));
 
   const badSettings = validImportPayload();
-  badSettings.settings = { ...badSettings.settings, language: 'de' };
+  badSettings.settings = { ...badSettings.settings, language: 'ja' };
   eq(validateImportPayload(badSettings, { now: NOW }).ok, false);
   assert(validateImportPayload(badSettings, { now: NOW }).errors.some((error) => error.code === 'invalidSettingsField' && error.field === 'language'));
 });
@@ -492,7 +492,7 @@ test('merge import keeps existing records and skips duplicates', () => {
   eq(merged.added, 1);
   eq(merged.skipped, 1);
   eq(merged.state.placements.length, 2);
-  eq(merged.state.settings.language, 'tr');
+  eq(merged.state.settings.language, 'en');
 });
 
 test('replace import swaps records and applies imported settings', () => {
@@ -534,13 +534,13 @@ test('repair drops invalid records and normalises settings', () => {
   const valid = placement({ id: 'repair-valid', start: iso(NOW - 10 * DAY), end: iso(NOW - 5 * DAY) });
   const repaired = repairStoredState({
     schemaVersion: 1,
-    settings: { language: 'de', devices: { injection: false, infusion: false, sensor: false } },
+    settings: { language: 'ja', devices: { injection: false, infusion: false, sensor: false } },
     placements: [valid, { id: 'broken' }],
   }, { now: NOW });
   ok(repaired);
   eq(repaired.dropped, 1);
   eq(repaired.state.placements.length, 1);
-  eq(repaired.state.settings.language, 'tr');
+  eq(repaired.state.settings.language, 'en');
   eq(repaired.state.settings.devices.injection, true);
   eq(repairStoredState({ schemaVersion: 1, settings: {}, placements: 'nope' }, { now: NOW }).code, 'corrupt');
 });

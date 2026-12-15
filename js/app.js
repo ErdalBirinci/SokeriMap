@@ -41,7 +41,19 @@ const VIEWS = ['map', 'log', 'worn', 'analytics', 'settings'];
 const ANALYTICS_TABS = ['questions', 'sites', 'adhesives', 'seasons', 'skin', 'balance'];
 const DATA_TABS = ['sites', 'adhesives', 'seasons'];
 const NOTIFIED_KEY = 'sitemap.notified.v1';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
+const LANGUAGE_LABEL_KEYS = {
+  tr: 'settings.languageTr',
+  en: 'settings.languageEn',
+  de: 'settings.languageDe',
+  fr: 'settings.languageFr',
+  es: 'settings.languageEs',
+  it: 'settings.languageIt',
+};
+
+function languageName(lang) {
+  return t(LANGUAGE_LABEL_KEYS[lang] || 'settings.languageEn');
+}
 
 const app = document.getElementById('main-content');
 const appShell = document.getElementById('app-shell');
@@ -532,7 +544,7 @@ function renderOnboarding() {
         <fieldset class="field">
           <legend>${esc(t('onboarding.languageLabel'))}</legend>
           <div class="segmented" role="group" aria-label="${esc(t('onboarding.languageLabel'))}">
-            ${LANGUAGES.map((lang) => `<button type="button" class="seg-btn" data-action="onb-language" data-lang="${lang}" aria-pressed="${draft.language === lang}">${esc(t(lang === 'tr' ? 'settings.languageTr' : 'settings.languageEn'))}</button>`).join('')}
+            ${LANGUAGES.map((lang) => `<button type="button" class="seg-btn" data-action="onb-language" data-lang="${lang}" aria-pressed="${draft.language === lang}">${esc(languageName(lang))}</button>`).join('')}
           </div>
         </fieldset>
 
@@ -2459,7 +2471,7 @@ function renderSettingsView() {
       <section class="card settings-card" aria-labelledby="lang-title">
         <h2 id="lang-title">${esc(t('settings.languageTitle'))}</h2>
         <div class="segmented" role="group" aria-labelledby="lang-title">
-          ${LANGUAGES.map((lang) => `<button type="button" class="seg-btn" data-action="set-language" data-lang="${lang}" aria-pressed="${s.language === lang}">${esc(t(lang === 'tr' ? 'settings.languageTr' : 'settings.languageEn'))}</button>`).join('')}
+          ${LANGUAGES.map((lang) => `<button type="button" class="seg-btn" data-action="set-language" data-lang="${lang}" aria-pressed="${s.language === lang}">${esc(languageName(lang))}</button>`).join('')}
         </div>
       </section>
 
@@ -2611,7 +2623,7 @@ function openImportPreviewDialog(validation) {
   const s = validation.sanitized.settings;
   const sample = p.sample.map((item) => `<li>${esc(t('importDialog.sampleRow', { device: deviceName(item.deviceType), zone: zoneName(item.zoneId), date: formatDateTime(item.start) }))}</li>`).join('');
   const settingsNote = p.settingsIncluded
-    ? `${t('importDialog.settingsIncluded')}${s ? ` (${t('settings.languageTitle')}: ${t(s.language === 'tr' ? 'settings.languageTr' : 'settings.languageEn')})` : ''}`
+    ? `${t('importDialog.settingsIncluded')}${s ? ` (${t('settings.languageTitle')}: ${languageName(s.language)})` : ''}`
     : t('importDialog.settingsNotIncluded');
   const dateRange = p.earliestStart && p.latestStart
     ? `${formatDate(p.earliestStart)} – ${formatDate(p.latestStart)}`
@@ -2808,7 +2820,6 @@ function openDeleteAllStep2() {
       }
       ui.view = 'onboarding';
       ui.focusMain = true;
-      setLanguage('tr');
       renderAll();
       showToast(t('dialog.deleteAllDone'));
       return true;
@@ -2859,7 +2870,7 @@ function swReadyWithTimeout(ms = 1600) {
   ]);
 }
 
-async function showSystemNotification(title, body, { tag = null, url = './#/worn' } = {}) {
+async function showSystemNotification(title, body, { tag = null, url = './app.html#/worn' } = {}) {
   if (getNotificationPermission() !== 'granted') return false;
   const iconUrl = new URL('icons/icon-192.png', location.href).href;
   const options = {
@@ -3067,7 +3078,7 @@ async function setLanguageAction(lang) {
   applyPreferences();
   await persistState();
   renderAll({ preserveFocus: `[data-action="set-language"][data-lang="${lang}"]` });
-  announce(`${t('settings.languageTitle')}: ${lang === 'tr' ? t('settings.languageTr') : t('settings.languageEn')}`);
+  announce(`${t('settings.languageTitle')}: ${languageName(lang)}`);
 }
 
 async function handleSettingChange(el) {

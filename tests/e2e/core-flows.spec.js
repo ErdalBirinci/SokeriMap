@@ -7,7 +7,7 @@ const SENSOR_ZONE_NAME = 'Left abdomen, upper';
 const SENSOR_BRAND = 'Test Sensor';
 
 async function finishOnboarding(page) {
-  await page.goto('/');
+  await page.goto('/app.html');
   await expect(page.locator('#onb-title')).toBeVisible();
   await page.locator('[data-action="onb-language"][data-lang="en"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -40,9 +40,17 @@ async function openWorn(page) {
 }
 
 test('onboarding requires acknowledgement and opens the map', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('#onb-title')).toBeVisible();
+  await page.goto('/app.html');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#onb-title')).toHaveText('Give your skin room.');
+  await expect(page.locator('[data-action="onb-language"]')).toHaveCount(6);
 
+  for (const lang of ['tr', 'de', 'fr', 'es', 'it']) {
+    const button = page.locator(`[data-action="onb-language"][data-lang="${lang}"]`);
+    await button.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
   await page.locator('[data-action="onb-language"][data-lang="en"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
@@ -114,7 +122,7 @@ test('keeps the app and saved placement after an offline reload', async ({ page,
     const keys = await caches.keys();
     for (const key of keys.filter((name) => name.startsWith('sitemap-'))) {
       const cache = await caches.open(key);
-      if (await cache.match('./index.html')) return true;
+      if (await cache.match('./app.html')) return true;
     }
     return false;
   })).toBe(true);
@@ -177,7 +185,7 @@ test('delete all data needs two confirmations and resets to onboarding', async (
   await expect(page.locator('#bottom-nav')).toBeHidden();
   await expect(page).toHaveURL(/#\/map$/);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('sitemap.state.v1'))).toBeNull();
-  await expect(page.locator('#toast')).toContainText('Tüm veriler silindi.');
+  await expect(page.locator('#toast')).toContainText('All data deleted.');
 
   await page.reload();
   await expect(page.locator('.onboarding')).toBeVisible();
@@ -357,7 +365,7 @@ test('reminder notifications use granted permission and open the worn view on cl
       body: 'CGM sensor (Left abdomen, upper) reached its 10-day nominal wear time.',
       tag: `${placementId}:10`,
       lang: 'en',
-      data: { url: './#/worn' },
+      data: { url: './app.html#/worn' },
     },
   });
   expect(reminderMessage.payload.icon).toMatch(/\/icons\/icon-192\.png$/);
@@ -386,7 +394,7 @@ test('reminder notifications use granted permission and open the worn view on cl
       body: 'Notifications work on this device.',
       tag: 'sitemap-test',
       lang: 'en',
-      data: { url: './#/worn' },
+      data: { url: './app.html#/worn' },
     },
   });
 
@@ -438,7 +446,7 @@ test('reminder notifications use granted permission and open the worn view on cl
     options: {
       body: reminderMessage.payload.body,
       tag: reminderMessage.payload.tag,
-      data: { url: './#/worn' },
+      data: { url: './app.html#/worn' },
     },
   });
 
@@ -450,7 +458,7 @@ test('reminder notifications use granted permission and open the worn view on cl
       },
     },
   });
-  expect(result).toEqual({ closed: true, focused: true, navigatedTo: `${scope}#/worn`, opened: [] });
+  expect(result).toEqual({ closed: true, focused: true, navigatedTo: `${scope}app.html#/worn`, opened: [] });
 
   await page.goto(result.navigatedTo);
   await expect(page.locator('.view-worn')).toBeVisible();
