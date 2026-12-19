@@ -4,7 +4,7 @@
 const CACHE_PREFIX = 'sokerimap-';
 // Cache prefix used before the rename, cleaned up on activation.
 const LEGACY_CACHE_PREFIX = 'sitemap-';
-const CACHE_NAME = 'sokerimap-v1.1.1';
+const CACHE_NAME = 'sokerimap-v1.1.3';
 
 const APP_SHELL = [
   './',

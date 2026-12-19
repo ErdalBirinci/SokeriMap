@@ -14,7 +14,7 @@ import {
 } from './js/analytics.js';
 import {
   createInitialState, createDefaultSettings, validatePlacement, validateImportPayload,
-  applyImport, migrateState, repairStoredState, serializeExport, sanitizeSuggestionList,
+  applyImport, migrateState, repairStoredState, serializeExport, serializeSokeriExport, sanitizeSuggestionList,
   mergeSuggestionLists,
 } from './js/schema.js';
 import { generateDemoData } from './js/demo.js';
@@ -553,6 +553,141 @@ test('export envelope has the expected shape', () => {
   eq(exported.exportedAt, iso(NOW));
   eq(Array.isArray(exported.placements), true);
   eq(exported.placements.length, 0);
+});
+
+const withSitesState = () => {
+  const state = createInitialState();
+  state.placements = [
+    placement({
+      id: 'site-sensor', deviceType: 'sensor', zoneId: 'abd-l-upper',
+      start: iso(NOW - 12 * DAY), end: iso(NOW - 2 * DAY), endReason: 'fell_off',
+      brand: 'Dexcom G7', adhesive: 'Skin Tac', notes: 'itchy day 3',
+    }),
+    placement({
+      id: 'site-injection', deviceType: 'injection', zoneId: 'abd-r-upper',
+      start: iso(NOW - DAY), end: iso(NOW - DAY), endReason: 'completed',
+      needleLength: 4, brand: 'NovoPen',
+    }),
+    placement({
+      id: 'site-active', deviceType: 'sensor', zoneId: 'arm-r',
+      start: iso(NOW - 3 * DAY), end: null, endReason: null,
+      concerns: ['itching'], isDemo: true,
+    }),
+  ];
+  return state;
+};
+
+test('sokeri export writes envelope 1.1 with sites', () => {
+  const exported = serializeSokeriExport(withSitesState(), { version: '1.1.2' }, new Date(NOW));
+  eq(exported.format, 'sokeri');
+  eq(exported.version, '1.1');
+  eq(exported.generator.tool, 'sokerimap');
+  eq(exported.generator.version, '1.1.2');
+  eq(exported.exportedAt, iso(NOW));
+  eq(exported.subject.timeZone, 'UTC');
+  for (const key of ['readings', 'meals', 'doses', 'cycles', 'notes']) {
+    eq(Array.isArray(exported[key]) && exported[key].length, 0);
+  }
+  eq(exported.sites.length, 3);
+  eq(exported.sites[0].device, 'sensor');
+  eq(exported.sites[0].zone, 'abd-l-upper');
+  eq(exported.sites[0].at, iso(NOW - 12 * DAY));
+  eq(exported.sites[0].endedBecause, 'fell_off');
+  eq(exported.sites[0].brand, 'Dexcom G7');
+  eq(exported.sites[1].needleMm, 4);
+  eq(exported.sites[1].end, iso(NOW - DAY));
+  eq('end' in exported.sites[2], false);
+  eq(exported.sites[2].sample, true);
+  eq(exported.sites[2].concerns.join(','), 'itching');
+});
+
+test('sokeri import accepts the envelope and round-trips records', () => {
+  const state = withSitesState();
+  const exported = serializeSokeriExport(state, { version: '1.1.2' }, new Date(NOW));
+  const validation = validateImportPayload(exported, { existingPlacements: [], now: NOW });
+  ok(validation);
+  eq(validation.preview.total, 3);
+  eq(validation.preview.byDevice.sensor, 2);
+  eq(validation.preview.byDevice.injection, 1);
+  eq(validation.preview.activeCount, 1);
+  eq(validation.preview.settingsIncluded, false);
+  const replaced = applyImport(createInitialState(), validation, 'replace', { now: NOW });
+  eq(replaced.state.placements.length, 3);
+  const sensor = replaced.state.placements.find((p) => p.id === 'site-sensor');
+  eq(sensor.endReason, 'fell_off');
+  eq(sensor.end, iso(NOW - 2 * DAY));
+  eq(sensor.brand, 'Dexcom G7');
+  eq(sensor.adhesive, 'Skin Tac');
+  eq(sensor.notes, 'itchy day 3');
+  const injection = replaced.state.placements.find((p) => p.id === 'site-injection');
+  eq(injection.needleLength, 4);
+  eq(injection.endReason, 'completed');
+  const active = replaced.state.placements.find((p) => p.id === 'site-active');
+  eq(active.end, null);
+  eq(active.endReason, null);
+  eq(active.isDemo, true);
+  eq(active.concerns.join(','), 'itching');
+  const merged = applyImport(createInitialState(), validation, 'merge', { now: NOW });
+  eq(merged.added, 3);
+  const again = validateImportPayload(exported, { existingPlacements: replaced.state.placements, now: NOW });
+  eq(again.preview.duplicateCount, 3);
+});
+
+test('sokeri import rejects a wrong version, missing sites and bad records', () => {
+  const exported = serializeSokeriExport(withSitesState(), {}, new Date(NOW));
+  const wrongVersion = validateImportPayload({ ...exported, version: '2.0' }, { now: NOW });
+  eq(wrongVersion.ok, false);
+  assert(wrongVersion.errors.some((e) => e.code === 'sokeriVersion'));
+  const oldVersion = validateImportPayload({ ...exported, version: '1.0' }, { now: NOW });
+  eq(oldVersion.ok, false);
+  assert(oldVersion.errors.some((e) => e.code === 'sokeriNoSites'));
+  const noSites = validateImportPayload({ ...exported, sites: undefined }, { now: NOW });
+  eq(noSites.ok, false);
+  assert(noSites.errors.some((e) => e.code === 'sokeriNoSites'));
+  const emptySites = validateImportPayload({ ...exported, sites: [] }, { now: NOW });
+  ok(emptySites);
+  eq(emptySites.preview.total, 0);
+  const badZone = validateImportPayload(
+    { ...exported, sites: [{ device: 'sensor', zone: 'not-a-zone', at: iso(NOW) }] },
+    { now: NOW },
+  );
+  eq(badZone.ok, false);
+  assert(badZone.errors.some((e) => e.code === 'invalidZone' && e.index === 1));
+  const noReason = validateImportPayload(
+    { ...exported, sites: [{ device: 'sensor', zone: 'arm-r', at: iso(NOW - DAY), end: iso(NOW) }] },
+    { now: NOW },
+  );
+  eq(noReason.ok, false);
+  assert(noReason.errors.some((e) => e.code === 'endWithoutReason'));
+  const duplicate = validateImportPayload(
+    {
+      ...exported,
+      sites: [
+        { id: 'same', device: 'sensor', zone: 'arm-r', at: iso(NOW - 2 * DAY) },
+        { id: 'same', device: 'sensor', zone: 'arm-l', at: iso(NOW - DAY) },
+      ],
+    },
+    { now: NOW },
+  );
+  eq(duplicate.ok, false);
+  assert(duplicate.errors.some((e) => e.code === 'duplicateId'));
+});
+
+test('a site without an id gets a stable id and no end stays in place', () => {
+  const envelope = {
+    format: 'sokeri',
+    version: '1.1',
+    sites: [
+      { device: 'sensor', zone: 'arm-r', at: iso(NOW - 2 * DAY) },
+      { id: 'kept', device: 'infusion', zone: 'abd-l-upper', at: iso(NOW - DAY), end: iso(NOW), endedBecause: 'skin_reaction' },
+    ],
+  };
+  const validation = validateImportPayload(envelope, { existingPlacements: [], now: NOW });
+  ok(validation);
+  eq(validation.sanitized.placements[0].id, `sokeri-${Date.parse(iso(NOW - 2 * DAY))}-1`);
+  eq(validation.sanitized.placements[0].end, null);
+  eq(validation.sanitized.placements[1].id, 'kept');
+  eq(validation.sanitized.placements[1].endReason, 'skin_reaction');
 });
 
 test('suggestion lists trim, dedupe and fall back safely', () => {

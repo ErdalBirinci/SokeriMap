@@ -4,6 +4,8 @@ export const APP_NAME = 'SokeriMap';
 export const LEGACY_APP_NAME = 'Site Map';
 export const SCHEMA_VERSION = 1;
 export const EXPORT_VERSION = 1;
+export const SOKERI_FORMAT = 'sokeri';
+export const SOKERI_VERSION = '1.1';
 
 export const DEVICE_TYPES = ['injection', 'infusion', 'sensor'];
 export const WEAR_DEVICE_TYPES = ['infusion', 'sensor'];

@@ -66,7 +66,7 @@ The root address is the landing page. Every **Open app** link goes to `app.html`
   - skin-concern counts by zone and month
   - rotation evenness over the last 60 days
   - a Questions tab that jumps to the right chart
-- **Data ownership:** JSON export/import with strict validation and a preview, merge or replace; CSV export; one-page printable summary; two-step delete-all.
+- **Data ownership:** JSON export/import with strict validation and a preview, merge or replace; a `.sokeri.json` export and import (format version 1.1) shared with the other Sokeri tools; CSV export; one-page printable summary; two-step delete-all.
 - **Settings:** six languages, hemisphere, devices, nominal wear, minimum rest, visible zones, suggestion lists, notifications, theme (auto/light/dark), large text and reset defaults.
 - **Installable PWA** with an offline app shell, versioned cache and maskable icons.
 - **Privacy by design:** no accounts, no analytics, no server and no network requests after load.
@@ -208,7 +208,7 @@ If you use a custom domain, HTTPS is provided by GitHub Pages and is required fo
 The service worker uses a versioned cache. When you change any cached file, bump the cache name in `sw.js`:
 
 ```js
-const CACHE_NAME = 'sokerimap-v1.1.1';
+const CACHE_NAME = 'sokerimap-v1.1.3';
 ```
 
 Also update `APP_VERSION` in `js/app.js` and the package version when you release a new build. Old caches are deleted on activation. Add any new app files, locale files or screenshots to `APP_SHELL` in `sw.js` so they work offline.
@@ -219,7 +219,7 @@ Also update `APP_VERSION` in `js/app.js` and the package version when you releas
 
 - **Manifest:** `manifest.json` starts at `./app.html`, uses scope `./`, runs in `standalone` display mode and declares normal and maskable icons.
 - **Installed app:** the home-screen app opens `app.html` directly. The landing page shares the same scope and manifest, so installing from the landing page or from the app gives the same installed app.
-- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sokerimap-v1.1.1`.
+- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sokerimap-v1.1.3`.
 - **Navigation fallback:** offline navigations that are not in the cache fall back to the landing page shell.
 - **Notifications:** the page asks the service worker to show notifications. Permission is optional and only requested after a user action.
 
@@ -287,7 +287,7 @@ landing/            app screenshots used on the landing page
 docs/screenshots/   screenshots used in this README
 styles.css          responsive, dark, large-text and print styles
 manifest.json       PWA manifest (start_url: ./app.html)
-sw.js               cache-first service worker (sokerimap-v1.1.1)
+sw.js               cache-first service worker (sokerimap-v1.1.3)
 js/
   app.js            controller, routing, views, dialogs, actions
   app-locales/      German, French, Spanish and Italian app dictionaries
@@ -336,7 +336,32 @@ Export envelope:
 
 Each placement has a stable ID, device type, zone ID, ISO start/end times, optional end reason, brand, adhesive, skin prep, notes, needle length, concern flags and a demo marker. Injections are point records (`end` equals `start`, reason `completed`). Sensors and infusion sets are active while `end` is `null`.
 
-Import is strict: wrong app name, unsupported schema version, duplicate IDs, invalid dates, unknown zones or invalid settings reject the file with a readable error list. Backups exported under the earlier app name `Site Map` are still accepted, and existing on-device logs saved under the old names are still read and are written under the new `sokerimap` storage keys on the next save. Nothing is written until you confirm the preview. Supported language codes are `tr`, `en`, `de`, `fr`, `es` and `it`.
+Import is strict: wrong app name, unsupported schema version, duplicate IDs, invalid dates, unknown zones or invalid settings reject the file with a readable error list. Nothing is written until you confirm the preview. Supported language codes are `tr`, `en`, `de`, `fr`, `es` and `it`. Backups exported under the earlier app name `Site Map` are still accepted, and existing on-device logs saved under the old names are still read and are written under the new `sokerimap` storage keys on the next save.
+
+### The shared `.sokeri.json` envelope
+
+Settings → Data writes a second file beside the backup: **Export for other Sokeri tools** (`sokerimap-<date>.sokeri.json`). It follows the open `.sokeri.json` format, version 1.1, specified in the Sokeri Labs repository (`docs/format/sokeri-format.md`). The record array is `sites`:
+
+```json
+{
+  "format": "sokeri",
+  "version": "1.1",
+  "generator": { "tool": "sokerimap", "version": "1.1.2" },
+  "exportedAt": "2026-12-15T12:00:00.000Z",
+  "units": { "glucose": "mmol/L", "insulin": "U", "carbohydrate": "g", "ketones": "mmol/L" },
+  "subject": { "type": "self", "timeZone": "UTC" },
+  "readings": [], "meals": [], "doses": [], "cycles": [], "notes": [],
+  "sites": [
+    {
+      "id": "site-001", "device": "sensor", "zone": "abd-l-upper",
+      "at": "2026-12-04T08:10:00Z", "end": "2026-12-14T08:10:00Z",
+      "endedBecause": "completed", "brand": "Dexcom G7"
+    }
+  ]
+}
+```
+
+**Choose a JSON file** reads both SokeriMap's own backup and a `.sokeri.json` file. `sites` become SokeriMap records through the same preview; `readings`, `meals`, `doses`, `cycles` and `notes` are ignored here, and a file that names another version or has no `sites` array is rejected with a readable reason. `subject.timeZone` is `UTC` because every time SokeriMap writes is already UTC.
 
 ---
 
@@ -398,6 +423,7 @@ Use a fresh browser profile or clear site data before starting.
 - [ ] Import the same JSON in merge mode: duplicates are skipped, nothing is lost.
 - [ ] Import in replace mode: records and settings are replaced after confirmation.
 - [ ] Import a file with language `de`, `fr`, `es` or `it`; the app uses that language after replace import.
+- [ ] Export `.sokeri.json`, check that it names `format: "sokeri"` and `version: "1.1"`, then import it in replace mode: every record returns.
 - [ ] Import an invalid file with language `ja`; a readable error list appears and no data changes.
 - [ ] Export CSV; open it in a spreadsheet and check headers and rows.
 - [ ] Print preview fits one page with the heatmap, key stats and recent records.
