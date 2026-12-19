@@ -1,12 +1,16 @@
 // On-device storage: IndexedDB first, localStorage fallback, then memory only.
 // All browser APIs are wrapped. Nothing leaves the device.
 
-const DB_NAME = 'sitemap-db';
+const DB_NAME = 'sokerimap-db';
 const DB_VERSION = 1;
 const STORE_NAME = 'kv';
 const STATE_KEY = 'state';
-const LS_KEY = 'sitemap.state.v1';
-const LS_CORRUPT_KEY = 'sitemap.corrupt.v1';
+const LS_KEY = 'sokerimap.state.v1';
+const LS_CORRUPT_KEY = 'sokerimap.corrupt.v1';
+// Names used before the SokeriMap rename. Read once so existing logs are kept.
+const LEGACY_DB_NAME = 'sitemap-db';
+const LEGACY_LS_KEY = 'sitemap.state.v1';
+const LEGACY_LS_CORRUPT_KEY = 'sitemap.corrupt.v1';
 
 let db = null;
 let mode = 'memory';
@@ -15,7 +19,7 @@ let initialized = false;
 function localStorageWorks() {
   try {
     if (typeof localStorage === 'undefined') return false;
-    const probe = 'sitemap.probe';
+    const probe = 'sokerimap.probe';
     localStorage.setItem(probe, '1');
     localStorage.removeItem(probe);
     return true;
@@ -24,7 +28,7 @@ function localStorageWorks() {
   }
 }
 
-function openDatabase() {
+function openDatabase(name = DB_NAME) {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       reject(new Error('IndexedDB unavailable'));
@@ -41,7 +45,7 @@ function openDatabase() {
     };
     const timer = setTimeout(() => finish(new Error('IndexedDB open timed out')), 3000);
     try {
-      request = indexedDB.open(DB_NAME, DB_VERSION);
+      request = indexedDB.open(name, DB_VERSION);
     } catch (error) {
       finish(error);
       return;
@@ -173,6 +177,68 @@ function localRemove(key) {
   }
 }
 
+/** Remove the old pre-rename copies after the state is safely saved under the new names. */
+function cleanupLegacyStorage() {
+  localRemove(LEGACY_LS_KEY);
+  localRemove(LEGACY_LS_CORRUPT_KEY);
+  try {
+    if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase(LEGACY_DB_NAME);
+  } catch {
+    // Removing the old copy is best-effort only.
+  }
+}
+
+/** Read the state saved under the old database name, if that database exists. */
+async function readLegacyIndexedDbState() {
+  let legacyDb = null;
+  try {
+    if (typeof indexedDB === 'undefined') return null;
+    if (typeof indexedDB.databases === 'function') {
+      const databases = await indexedDB.databases();
+      if (!databases.some((entry) => entry.name === LEGACY_DB_NAME)) return null;
+    }
+    legacyDb = await openDatabase(LEGACY_DB_NAME);
+    const value = await new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('Legacy IndexedDB read timed out'));
+        }
+      }, 2500);
+      try {
+        const tx = legacyDb.transaction(STORE_NAME, 'readonly');
+        const request = tx.objectStore(STORE_NAME).get(STATE_KEY);
+        request.onsuccess = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(request.result);
+        };
+        request.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(request.error || new Error('Legacy IndexedDB read failed'));
+        };
+      } catch (error) {
+        settled = true;
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
+    return value === undefined ? null : value;
+  } catch {
+    return null;
+  } finally {
+    try {
+      if (legacyDb) legacyDb.close();
+    } catch {
+      // Ignore close errors.
+    }
+  }
+}
+
 /** Select the best storage backend available. Safe to call more than once. */
 export async function initStorage() {
   if (initialized) return mode;
@@ -202,8 +268,10 @@ export async function readStoredState() {
     try {
       const value = await idbGet(STATE_KEY);
       if (value !== undefined && value !== null) return { raw: value, source: 'indexeddb', recovered: false };
-      const backup = localGet(LS_KEY);
+      const backup = localGet(LS_KEY) ?? localGet(LEGACY_LS_KEY);
       if (backup !== null) return { raw: backup, source: 'localStorage', recovered: true };
+      const legacy = await readLegacyIndexedDbState();
+      if (legacy !== null) return { raw: legacy, source: 'indexeddb', recovered: false };
       return null;
     } catch {
       degradeFromIndexedDb();
@@ -211,7 +279,7 @@ export async function readStoredState() {
   }
 
   if (mode === 'localStorage' || mode === 'memory') {
-    const raw = localGet(LS_KEY);
+    const raw = localGet(LS_KEY) ?? localGet(LEGACY_LS_KEY);
     if (raw !== null) return { raw, source: 'localStorage', recovered: false };
   }
   return null;
@@ -245,12 +313,14 @@ export async function writeStoredState(state) {
   if (idbSaved) {
     // Keep a best-effort localStorage backup for recovery if IndexedDB is emptied later.
     localSet(LS_KEY, serialized);
+    cleanupLegacyStorage();
     return { ok: true, mode: 'indexeddb' };
   }
 
   const localSaved = localSet(LS_KEY, serialized);
   if (localSaved) {
     mode = 'localStorage';
+    cleanupLegacyStorage();
     return { ok: true, mode };
   }
   mode = 'memory';
@@ -269,6 +339,7 @@ export async function clearStoredState() {
   }
   localRemove(LS_KEY);
   localRemove(LS_CORRUPT_KEY);
+  cleanupLegacyStorage();
   return true;
 }
 

@@ -1,4 +1,4 @@
-# Site Map icons
+# SokeriMap icons
 
 ## Files
 

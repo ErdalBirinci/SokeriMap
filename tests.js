@@ -1,4 +1,4 @@
-// Site Map self-tests. Pure functions only: no DOM, storage, network or clock reads.
+// SokeriMap self-tests. Pure functions only: no DOM, storage, network or clock reads.
 // Run in a browser from tests.html, or with: node tests.js
 
 import { APP_NAME, DAY_MS, MIN_SAMPLE_SIZE, SCHEMA_VERSION } from './js/constants.js';
@@ -646,6 +646,6 @@ if (typeof document !== 'undefined') {
   for (const item of summary.results) {
     if (!item.ok) console.error(`FAIL [${item.group}] ${item.name}\n${item.error}`);
   }
-  console.log(`\nSite Map tests: ${summary.passed} passed, ${summary.failed} failed, ${summary.total} total`);
+  console.log(`\nSokeriMap tests: ${summary.passed} passed, ${summary.failed} failed, ${summary.total} total`);
   if (summary.failed > 0) process.exitCode = 1;
 }

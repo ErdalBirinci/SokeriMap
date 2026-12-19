@@ -1,4 +1,4 @@
-// Site Map — app controller and views. Vanilla ES modules, no framework, no network.
+// SokeriMap — app controller and views. Vanilla ES modules, no framework, no network.
 
 import {
   DEVICE_TYPES, WEAR_DEVICE_TYPES, CONCERNS, END_REASONS, LANGUAGES, THEMES, HEMISPHERES,
@@ -40,7 +40,7 @@ import { generateDemoData } from './demo.js';
 const VIEWS = ['map', 'log', 'worn', 'analytics', 'settings'];
 const ANALYTICS_TABS = ['questions', 'sites', 'adhesives', 'seasons', 'skin', 'balance'];
 const DATA_TABS = ['sites', 'adhesives', 'seasons'];
-const NOTIFIED_KEY = 'sitemap.notified.v1';
+const NOTIFIED_KEY = 'sokerimap.notified.v1';
 const APP_VERSION = '1.1.1';
 const LANGUAGE_LABEL_KEYS = {
   tr: 'settings.languageTr',
@@ -2523,7 +2523,7 @@ async function exportJsonFile() {
     showToast(t('data.downloadFailed'));
     return;
   }
-  const ok = downloadFile(`sitemap-backup-${fileStamp()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  const ok = downloadFile(`sokerimap-backup-${fileStamp()}.json`, JSON.stringify(payload, null, 2), 'application/json');
   if (!ok) showToast(t('data.downloadFailed'));
   else showToast(t(state.placements.length > 0 ? 'data.exportedJson' : 'data.exportEmpty'));
 }
@@ -2574,7 +2574,7 @@ async function exportCsvFile() {
     ];
   });
   const csv = [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
-  const ok = downloadFile(`sitemap-placements-${fileStamp()}.csv`, `\uFEFF${csv}\r\n`, 'text/csv;charset=utf-8');
+  const ok = downloadFile(`sokerimap-placements-${fileStamp()}.csv`, `\uFEFF${csv}\r\n`, 'text/csv;charset=utf-8');
   showToast(t(ok ? 'data.exportedCsv' : 'data.downloadFailed'));
 }
 
@@ -2962,7 +2962,7 @@ async function sendTestNotification() {
     showToast(t(permission === 'denied' ? 'reminder.denied' : 'reminder.unsupported'));
     return;
   }
-  const ok = await showSystemNotification(t('reminder.testTitle'), t('reminder.testBody'), { tag: 'sitemap-test' });
+  const ok = await showSystemNotification(t('reminder.testTitle'), t('reminder.testBody'), { tag: 'sokerimap-test' });
   showToast(t(ok ? 'reminder.testSent' : 'errors.actionFailed'));
 }
 

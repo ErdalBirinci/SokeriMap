@@ -1,7 +1,7 @@
 {
   "id": "./app.html",
-  "name": "Site Map",
-  "short_name": "Site Map",
+  "name": "SokeriMap",
+  "short_name": "SokeriMap",
   "description": "A private log and body map for insulin injection, infusion set and CGM sensor sites. Not a medical device.",
   "lang": "en",
   "dir": "ltr",

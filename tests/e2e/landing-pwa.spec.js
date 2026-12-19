@@ -16,7 +16,7 @@ test('landing page registers the service worker and opens offline', async ({ pag
 
   const registration = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
-    const keys = (await caches.keys()).filter((name) => name.startsWith('sitemap-'));
+    const keys = (await caches.keys()).filter((name) => name.startsWith('sokerimap-'));
     let cachedLanding = false;
     for (const key of keys) {
       const cache = await caches.open(key);
@@ -41,7 +41,7 @@ test('landing page registers the service worker and opens offline', async ({ pag
   await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
   await expect(page.locator('h1')).toContainText('Track every injection');
   await expect(page.locator('#lang-select')).toHaveValue('en');
-  await expect(page.locator('.showcase')).toHaveAttribute('aria-label', 'Site Map screens');
+  await expect(page.locator('.showcase')).toHaveAttribute('aria-label', 'SokeriMap screens');
   await expect.poll(() => page.evaluate(() => document.querySelector('.phone img')?.naturalWidth || 0)).toBeGreaterThan(0);
 
   await page.locator('.hero-actions a[href="app.html"]').click();

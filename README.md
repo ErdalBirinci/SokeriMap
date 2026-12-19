@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="icons/icon.svg" alt="Site Map app icon" width="96" height="96">
+  <img src="icons/icon.svg" alt="SokeriMap app icon" width="96" height="96">
 </p>
 
-# Site Map
+# SokeriMap
 
 **A private, installable body-map log for people with type 1 diabetes who use insulin injections, insulin pump infusion sets and/or CGM sensors.**
 
-Site Map helps you rotate sites, record what happened and look back at your own patterns. It is a logging and visualisation tool — **not a medical device** and not medical advice.
+SokeriMap helps you rotate sites, record what happened and look back at your own patterns. It is a logging and visualisation tool — **not a medical device** and not medical advice.
 
-**Live site:** [Landing page](https://erdalbirinci.github.io/SiteMap/) · [Open the app](https://erdalbirinci.github.io/SiteMap/app.html)
+**Live site:** [Landing page](https://erdalbirinci.github.io/SokeriMap/) · [Open the app](https://erdalbirinci.github.io/SokeriMap/app.html)
 
 - **Default language:** English
 - **App languages:** English, Türkçe, Deutsch, Français, Español, Italiano
@@ -23,7 +23,7 @@ Site Map helps you rotate sites, record what happened and look back at your own 
 ### Landing page
 
 <p align="center">
-  <img src="docs/screenshots/landing.png" alt="Site Map landing page in English with the hero section, language menu and Open app button" width="920">
+  <img src="docs/screenshots/landing.png" alt="SokeriMap landing page in English with the hero section, language menu and Open app button" width="920">
 </p>
 
 The root address is the landing page. Every **Open app** link goes to `app.html`.
@@ -90,7 +90,7 @@ English is the default language for both the landing page and the app. All six l
   <img src="docs/screenshots/onboarding.png" alt="English onboarding screen with six language options: Türkçe, English, Deutsch, Français, Español and Italiano" width="300">
 </p>
 
-- The landing page language is stored separately in `sitemap.landingLang`.
+- The landing page language is stored separately in `sokerimap.landingLang`.
 - The app language is part of the saved app state and is kept when you export or import a JSON backup.
 - Dates, numbers and percentages use the locale of the selected app language. Turkish uses the `%42` percent format; the other languages use locale-aware `Intl` formatting.
 - The `DELETE` confirmation word is intentional and stays `DELETE` in every language.
@@ -112,7 +112,7 @@ All data stays on your device.
 
 ## Safety disclaimer
 
-**Site Map is not a medical device.** It does not diagnose lipohypertrophy or any other condition, does not interpret skin changes medically, does not recommend insulin doses and does not replace your diabetes care team.
+**SokeriMap is not a medical device.** It does not diagnose lipohypertrophy or any other condition, does not interpret skin changes medically, does not recommend insulin doses and does not replace your diabetes care team.
 
 - Site suggestions mean only “rested longest / least used recently in your own log”.
 - Minimum rest periods are **defaults only**. Confirm your rotation plan with your diabetes care team.
@@ -195,9 +195,9 @@ The live site is published from the `main` branch root:
 1. Put every file in the repository root and keep the `js/`, `icons/`, `landing/` and `docs/` folders.
 2. Commit and push to the `main` branch.
 3. In **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. Open the landing page at <https://erdalbirinci.github.io/SiteMap/> or the app at <https://erdalbirinci.github.io/SiteMap/app.html>.
+4. Open the landing page at <https://erdalbirinci.github.io/SokeriMap/> or the app at <https://erdalbirinci.github.io/SokeriMap/app.html>.
 
-All paths are relative (`./`, `app.html`, `js/...`, `icons/...`), so the site works from a subfolder such as `/SiteMap/`. No base-path configuration is needed.
+All paths are relative (`./`, `app.html`, `js/...`, `icons/...`), so the site works from a subfolder such as `/SokeriMap/`. No base-path configuration is needed.
 
 `index.html` is the landing page. `app.html` is the app shell. The old `landing.html` address redirects to `./`, so existing links keep working.
 
@@ -208,7 +208,7 @@ If you use a custom domain, HTTPS is provided by GitHub Pages and is required fo
 The service worker uses a versioned cache. When you change any cached file, bump the cache name in `sw.js`:
 
 ```js
-const CACHE_NAME = 'sitemap-v1.1.1';
+const CACHE_NAME = 'sokerimap-v1.1.1';
 ```
 
 Also update `APP_VERSION` in `js/app.js` and the package version when you release a new build. Old caches are deleted on activation. Add any new app files, locale files or screenshots to `APP_SHELL` in `sw.js` so they work offline.
@@ -219,7 +219,7 @@ Also update `APP_VERSION` in `js/app.js` and the package version when you releas
 
 - **Manifest:** `manifest.json` starts at `./app.html`, uses scope `./`, runs in `standalone` display mode and declares normal and maskable icons.
 - **Installed app:** the home-screen app opens `app.html` directly. The landing page shares the same scope and manifest, so installing from the landing page or from the app gives the same installed app.
-- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sitemap-v1.1.1`.
+- **Service worker:** `sw.js` serves the cache-first app shell, landing page, all six app and landing translations, styles, icons and landing screenshots. The current cache is `sokerimap-v1.1.1`.
 - **Navigation fallback:** offline navigations that are not in the cache fall back to the landing page shell.
 - **Notifications:** the page asks the service worker to show notifications. Permission is optional and only requested after a user action.
 
@@ -228,7 +228,7 @@ Also update `APP_VERSION` in `js/app.js` and the package version when you releas
 1. Open the deployed site in Chrome. You can start from the landing page or from `/app.html`.
 2. Tap the **⋮** menu.
 3. Choose **Add to Home screen** / **Install app**.
-4. Confirm. Site Map opens in its own window and works offline after the first successful load.
+4. Confirm. SokeriMap opens in its own window and works offline after the first successful load.
 
 If the install prompt does not appear, make sure the site is served over HTTPS and that `manifest.json` and the 192/512 PNG icons load without errors.
 
@@ -287,7 +287,7 @@ landing/            app screenshots used on the landing page
 docs/screenshots/   screenshots used in this README
 styles.css          responsive, dark, large-text and print styles
 manifest.json       PWA manifest (start_url: ./app.html)
-sw.js               cache-first service worker (sitemap-v1.1.1)
+sw.js               cache-first service worker (sokerimap-v1.1.1)
 js/
   app.js            controller, routing, views, dialogs, actions
   app-locales/      German, French, Spanish and Italian app dictionaries
@@ -325,7 +325,7 @@ Export envelope:
 
 ```json
 {
-  "app": "Site Map",
+  "app": "SokeriMap",
   "exportVersion": 1,
   "schemaVersion": 1,
   "exportedAt": "2026-12-15T12:00:00.000Z",
@@ -336,7 +336,7 @@ Export envelope:
 
 Each placement has a stable ID, device type, zone ID, ISO start/end times, optional end reason, brand, adhesive, skin prep, notes, needle length, concern flags and a demo marker. Injections are point records (`end` equals `start`, reason `completed`). Sensors and infusion sets are active while `end` is `null`.
 
-Import is strict: wrong app name, unsupported schema version, duplicate IDs, invalid dates, unknown zones or invalid settings reject the file with a readable error list. Nothing is written until you confirm the preview. Supported language codes are `tr`, `en`, `de`, `fr`, `es` and `it`.
+Import is strict: wrong app name, unsupported schema version, duplicate IDs, invalid dates, unknown zones or invalid settings reject the file with a readable error list. Backups exported under the earlier app name `Site Map` are still accepted, and existing on-device logs saved under the old names are still read and are written under the new `sokerimap` storage keys on the next save. Nothing is written until you confirm the preview. Supported language codes are `tr`, `en`, `de`, `fr`, `es` and `it`.
 
 ---
 

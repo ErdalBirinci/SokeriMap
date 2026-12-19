@@ -1,7 +1,7 @@
 // Versioned state schema, strict import validation, and pure import merge helpers.
 
 import {
-  APP_NAME, SCHEMA_VERSION, EXPORT_VERSION, DEVICE_TYPES, DEVICE_TYPE_SET, END_REASONS,
+  APP_NAME, LEGACY_APP_NAME, SCHEMA_VERSION, EXPORT_VERSION, DEVICE_TYPES, DEVICE_TYPE_SET, END_REASONS,
   CONCERN_SET, LANGUAGES, THEMES, HEMISPHERES, PRESETS, LIMITS, DAY_MS,
 } from './constants.js';
 import { getPresetZoneIds, isZoneId, sortZoneIds, presetForZoneIds } from './zones.js';
@@ -318,14 +318,14 @@ function validateSettingsForImport(raw) {
 
 /**
  * Strictly validate an export envelope before import.
- * Accepts the JSON object from Site Map. Never mutates the payload.
+ * Accepts the JSON object from SokeriMap. Never mutates the payload.
  */
 export function validateImportPayload(payload, { existingPlacements = [], now = Date.now() } = {}) {
   const errors = [];
   if (!isPlainObject(payload)) {
     return { ok: false, errors: [{ code: 'notObject' }], sanitized: null, preview: null };
   }
-  if (payload.app !== APP_NAME) errors.push({ code: 'invalidApp' });
+  if (payload.app !== APP_NAME && payload.app !== LEGACY_APP_NAME) errors.push({ code: 'invalidApp' });
   if (payload.schemaVersion !== SCHEMA_VERSION) errors.push({ code: 'unsupportedVersion' });
 
   let rawPlacements = payload.placements;

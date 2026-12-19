@@ -1,5 +1,7 @@
 // Shared values used by the domain logic, storage schema, and views.
-export const APP_NAME = 'Site Map';
+export const APP_NAME = 'SokeriMap';
+// Name used in exports before the rename. Old backups are still accepted on import.
+export const LEGACY_APP_NAME = 'Site Map';
 export const SCHEMA_VERSION = 1;
 export const EXPORT_VERSION = 1;
 

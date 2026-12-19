@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
-  <title id="title">Site Map</title>
+  <title id="title">SokeriMap</title>
   <desc id="desc">A cream map pin with four coloured site dots on a teal rounded square.</desc>
   <rect x="0" y="0" width="512" height="512" rx="112" fill="#176B62"/>
   <path d="M256 88c-73 0-132 58-132 130 0 98 132 212 132 212s132-114 132-212c0-72-59-130-132-130Z" fill="#F7F6F2"/>

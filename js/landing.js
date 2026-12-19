@@ -1,14 +1,15 @@
-// Site Map landing page: language switch, header state and gentle reveal animations.
+// SokeriMap landing page: language switch, header state and gentle reveal animations.
 import { LANDING_LANGUAGES, LANDING_TEXT } from './landing-i18n.js';
 
-const STORAGE_KEY = 'sitemap.landingLang';
+const STORAGE_KEY = 'sokerimap.landingLang';
+const LEGACY_STORAGE_KEY = 'sitemap.landingLang';
 const SUPPORTED = LANDING_LANGUAGES.map((lang) => lang.code);
 const select = document.getElementById('lang-select');
 const header = document.getElementById('site-header');
 
 function readSavedLanguage() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (saved && SUPPORTED.includes(saved)) return saved;
   } catch {
     // Storage may be unavailable; continue with the default language.
@@ -41,6 +42,7 @@ function applyLanguage(code) {
   if (select) select.value = lang;
   try {
     localStorage.setItem(STORAGE_KEY, lang);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch {
     // Ignore storage failures; the current page remains translated.
   }

@@ -59,5 +59,5 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Site Map test server: http://${host}:${port}/`);
+  console.log(`SokeriMap test server: http://${host}:${port}/`);
 });

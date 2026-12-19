@@ -1,8 +1,10 @@
-// Site Map service worker: cache-first app shell, versioned cache, old-cache cleanup.
+// SokeriMap service worker: cache-first app shell, versioned cache, old-cache cleanup.
 // Bump CACHE_NAME whenever any cached file changes.
 
-const CACHE_PREFIX = 'sitemap-';
-const CACHE_NAME = 'sitemap-v1.1.1';
+const CACHE_PREFIX = 'sokerimap-';
+// Cache prefix used before the rename, cleaned up on activation.
+const LEGACY_CACHE_PREFIX = 'sitemap-';
+const CACHE_NAME = 'sokerimap-v1.1.1';
 
 const APP_SHELL = [
   './',
@@ -64,7 +66,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .filter((key) => (key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_CACHE_PREFIX)) && key !== CACHE_NAME)
           .map((key) => caches.delete(key)),
       ))
       .then(() => self.clients.claim()),
@@ -119,7 +121,7 @@ self.addEventListener('message', (event) => {
   if (data.type === 'SHOW_NOTIFICATION' && data.payload) {
     const payload = data.payload;
     event.waitUntil(
-      self.registration.showNotification(payload.title || 'Site Map', {
+      self.registration.showNotification(payload.title || 'SokeriMap', {
         body: payload.body || '',
         tag: payload.tag || undefined,
         icon: payload.icon || './icons/icon-192.png',

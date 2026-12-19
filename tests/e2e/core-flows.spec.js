@@ -120,7 +120,7 @@ test('keeps the app and saved placement after an offline reload', async ({ page,
   });
   await expect.poll(async () => page.evaluate(async () => {
     const keys = await caches.keys();
-    for (const key of keys.filter((name) => name.startsWith('sitemap-'))) {
+    for (const key of keys.filter((name) => name.startsWith('sokerimap-'))) {
       const cache = await caches.open(key);
       if (await cache.match('./app.html')) return true;
     }
@@ -165,7 +165,7 @@ test('delete all data needs two confirmations and resets to onboarding', async (
   await dialog.locator(footerCancel).click();
   await expect(dialog).toBeHidden();
   await expect(deleteAll).toBeFocused();
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sitemap.state.v1') || '{}').placements?.length || 0)).toBe(1);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sokerimap.state.v1') || '{}').placements?.length || 0)).toBe(1);
 
   await deleteAll.click();
   await expect(page.locator('#dialog-title')).toHaveText('Delete all data?');
@@ -184,7 +184,7 @@ test('delete all data needs two confirmations and resets to onboarding', async (
   await expect(page.locator('.onboarding')).toBeVisible();
   await expect(page.locator('#bottom-nav')).toBeHidden();
   await expect(page).toHaveURL(/#\/map$/);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('sitemap.state.v1'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('sokerimap.state.v1'))).toBeNull();
   await expect(page.locator('#toast')).toContainText('All data deleted.');
 
   await page.reload();
@@ -206,7 +206,7 @@ test('replace import swaps records and applies imported settings', async ({ page
 
   const start = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
   const payload = {
-    app: 'Site Map',
+    app: 'SokeriMap',
     exportVersion: 1,
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
@@ -284,7 +284,7 @@ test('replace import swaps records and applies imported settings', async ({ page
   await expect(page.locator('#set-wear-sensor')).toHaveValue('7');
   await expect(page.locator('#sug-brands-injection')).toHaveValue('ImportedBrand');
   await expect.poll(() => page.evaluate(() => {
-    const saved = JSON.parse(localStorage.getItem('sitemap.state.v1'));
+    const saved = JSON.parse(localStorage.getItem('sokerimap.state.v1'));
     return { count: saved.placements.length, id: saved.placements[0]?.id, hemisphere: saved.settings.hemisphere };
   })).toEqual({ count: 1, id: 'import-replace-1', hemisphere: 'south' });
 
@@ -339,7 +339,7 @@ test('reminder notifications use granted permission and open the worn view on cl
   await logSensor(page, { start: startValue });
   await expect(page.locator('.banner-due')).toBeVisible();
   const placementId = await page.evaluate(() => {
-    const saved = JSON.parse(localStorage.getItem('sitemap.state.v1'));
+    const saved = JSON.parse(localStorage.getItem('sokerimap.state.v1'));
     return saved.placements.find((item) => item.deviceType === 'sensor' && !item.end)?.id || null;
   });
   expect(placementId).toBeTruthy();
@@ -361,7 +361,7 @@ test('reminder notifications use granted permission and open the worn view on cl
   expect(reminderMessage).toMatchObject({
     type: 'SHOW_NOTIFICATION',
     payload: {
-      title: 'Site Map reminder',
+      title: 'SokeriMap reminder',
       body: 'CGM sensor (Left abdomen, upper) reached its 10-day nominal wear time.',
       tag: `${placementId}:10`,
       lang: 'en',
@@ -375,7 +375,7 @@ test('reminder notifications use granted permission and open the worn view on cl
     requests: window.__notificationMock.requests,
   }))).toEqual({ permission: 'granted', requests: 1 });
   expect(await page.evaluate((tag) => {
-    const notified = JSON.parse(localStorage.getItem('sitemap.notified.v1') || '{}');
+    const notified = JSON.parse(localStorage.getItem('sokerimap.notified.v1') || '{}');
     return Boolean(notified[tag]);
   }, `${placementId}:10`)).toBe(true);
 
@@ -390,9 +390,9 @@ test('reminder notifications use granted permission and open the worn view on cl
   expect(testMessage).toMatchObject({
     type: 'SHOW_NOTIFICATION',
     payload: {
-      title: 'Site Map test notification',
+      title: 'SokeriMap test notification',
       body: 'Notifications work on this device.',
-      tag: 'sitemap-test',
+      tag: 'sokerimap-test',
       lang: 'en',
       data: { url: './app.html#/worn' },
     },
